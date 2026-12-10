@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Management System</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f0f2f5;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+h1 {
+    text-align: center;
+    background: #232f3e;
+    color: white;
+    padding: 20px;
+}
+
+input {
+    padding: 12px;
+    margin: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button {
+    padding: 12px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.delete {
+    background: red;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background: #232f3e;
+    color: white;
+}
+
+.search {
+    width: 95%;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Student Management System</h1>
+
+<div class="container">
+
+<h2>Add Student</h2>
+
+<form id="studentForm">
+
+<input id="id" placeholder="Student ID" required>
+
+<input id="name" placeholder="Student Name" required>
+
+<input id="age" type="number" min="1"
+placeholder="Age" required>
+
+<input id="course" placeholder="Course" required>
+
+<button type="submit">Add Student</button>
+
+</form>
+
+<h2>Search Student</h2>
+
+<input class="search" id="search"
+placeholder="Search by ID or Name">
+
+<h2>Student List</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Age</th>
+<th>Course</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="studentList"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+// Get saved student data
+let students = JSON.parse(
+    localStorage.getItem("students")
+) || [
+
+    {
+        id: "S101",
+        name: "Arun",
+        age: 20,
+        course: "BCA"
+    },
+
+    {
+        id: "S102",
+        name: "Priya",
+        age: 21,
+        course: "BSc Computer Science"
+    },
+
+    {
+        id: "S103",
+        name: "Rahul",
+        age: 19,
+        course: "BCom"
+    },
+
+    {
+        id: "S104",
+        name: "Divya",
+        age: 20,
+        course: "BCA"
+    },
+
+    {
+        id: "S105",
+        name: "Karthik",
+        age: 22,
+        course: "MSc Computer Science"
+    }
+
+];
+
+// Save data
+function saveData() {
+    localStorage.setItem(
+        "students",
+        JSON.stringify(students)
+    );
+}
+
+// Display students
+function displayStudents(data = students) {
+
+    document.getElementById("studentList").innerHTML =
+        data.map(s => `
+
+        <tr>
+            <td>${escapeHTML(s.id)}</td>
+            <td>${escapeHTML(s.name)}</td>
+            <td>${escapeHTML(s.age)}</td>
+            <td>${escapeHTML(s.course)}</td>
+
+            <td>
+                <button class="delete"
+                data-id="${escapeHTML(s.id)}">
+                Delete
+                </button>
+            </td>
+        </tr>
+
+        `).join("");
+
+}
+
+// Escape HTML characters in user input
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// Add student
+document.getElementById("studentForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const student = {
+
+        id: document.getElementById("id").value.trim(),
+
+        name: document.getElementById("name").value.trim(),
+
+        age: document.getElementById("age").value,
+
+        course: document.getElementById("course").value.trim()
+
+    };
+
+    if(students.some(s => s.id === student.id)) {
+
+        alert("Student ID already exists!");
+
+        return;
+    }
+
+    students.push(student);
+
+    saveData();
+
+    displayStudents();
+
+    this.reset();
+
+    alert("Student Added Successfully!");
+
+});
+
+// Search student
+document.getElementById("search")
+.addEventListener("input", function() {
+
+    let value = this.value.toLowerCase();
+
+    let result = students.filter(s =>
+
+        s.id.toLowerCase().includes(value) ||
+
+        s.name.toLowerCase().includes(value)
+
+    );
+
+    displayStudents(result);
+
+});
+
+// Delete student
+document.getElementById("studentList")
+.addEventListener("click", function(e) {
+
+    if(e.target.matches("button[data-id]")) {
+
+        let id = e.target.dataset.id;
+
+        students = students.filter(s => s.id !== id);
+
+        saveData();
+
+        displayStudents();
+
+    }
+
+});
+
+// Initial display
+saveData();
+displayStudents();
+
+</script>
+
+</body>
+</html>
