@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Amazon Product Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #e9ebeb;
+        }
+
+        header {
+            background-color: #131921;
+            color: white;
+            padding: 25px;
+            text-align: center;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 30px 40px;
+        }
+
+        h2 {
+            font-size: 30px;
+            margin-bottom: 25px;
+            color: black;
+        }
+
+        input {
+            padding: 15px;
+            width: 240px;
+            font-size: 16px;
+            margin: 5px;
+            border: 1px solid #999;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 14px 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .add-btn {
+            background-color: orange;
+            color: black;
+        }
+
+        .search-section {
+            margin-top: 30px;
+        }
+
+        .product-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            min-height: 260px;
+        }
+
+        .product-card img {
+            width: 240px;
+            height: 220px;
+            object-fit: contain;
+        }
+
+        .product-details {
+            flex: 1;
+        }
+
+        .product-details h3 {
+            font-size: 24px;
+            color: black;
+        }
+
+        .price {
+            color: #b12704;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .description {
+            font-size: 18px;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+            margin-top: 5px;
+        }
+
+        @media(max-width: 850px) {
+            .product-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .container {
+                padding: 20px;
+            }
+
+            input {
+                width: 100%;
+                margin: 5px 0;
+            }
+
+            .product-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .product-card img {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    AMAZON PRODUCT MANAGEMENT
+</header>
+
+<div class="container">
+
+    <h2>Add Product</h2>
+
+    <input type="text" id="productName"
+           placeholder="Product Name">
+
+    <input type="number" id="productPrice"
+           placeholder="Price">
+
+    <input type="url" id="productImage"
+           placeholder="Image URL">
+
+    <input type="text" id="productDescription"
+           placeholder="Description">
+
+    <button class="add-btn" onclick="addProduct()">
+        Add Product
+    </button>
+
+    <div class="search-section">
+
+        <h2>Search Products</h2>
+
+        <input type="text" id="searchInput"
+               placeholder="Search Product"
+               oninput="searchProducts()">
+
+    </div>
+
+    <h2>Product List</h2>
+
+    <div class="product-list" id="productList">
+
+    </div>
+
+</div>
+
+<script>
+
+    // Default Products
+
+    let defaultProducts = [
+
+        {
+            id: 1,
+            name: "Watch",
+            price: 2000,
+            image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80",
+            description: "Stylish analog wrist watch"
+        },
+
+        {
+            id: 2,
+            name: "Mobile Phone",
+            price: 20000,
+            image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=500&q=80",
+            description: "Android smartphone with 128GB storage"
+        }
+
+    ];
+
+    // Load Products
+
+    let products = JSON.parse(localStorage.getItem("products")) || defaultProducts;
+
+    // Update default images for previously saved products
+
+    products.forEach(product => {
+
+        if (product.name.toLowerCase() === "watch") {
+            product.image = defaultProducts[0].image;
+        }
+
+        if (product.name.toLowerCase() === "mobile phone") {
+            product.image = defaultProducts[1].image;
+        }
+
+    });
+
+    // Save Products
+
+    function saveProducts() {
+
+        localStorage.setItem("products", JSON.stringify(products));
+
+    }
+
+    saveProducts();
+
+    // Display Products
+
+    function displayProducts(items = products) {
+
+        let productList = document.getElementById("productList");
+
+        productList.innerHTML = "";
+
+        if (items.length === 0) {
+
+            productList.innerHTML = "<p>No Products Found!</p>";
+
+            return;
+        }
+
+        items.forEach(product => {
+
+            let card = document.createElement("div");
+            card.className = "product-card";
+
+            let img = document.createElement("img");
+            img.src = product.image;
+            img.alt = product.name;
+            img.onerror = function() {
+                this.src = "https://placehold.co/300x200?text=Image+Not+Available";
+            };
+
+            let details = document.createElement("div");
+            details.className = "product-details";
+
+            let name = document.createElement("h3");
+            name.textContent = product.name;
+
+            let price = document.createElement("p");
+            price.className = "price";
+            price.textContent = "₹" + Number(product.price).toFixed(2);
+
+            let description = document.createElement("p");
+            description.className = "description";
+            description.textContent = product.description;
+
+            let deleteButton = document.createElement("button");
+            deleteButton.className = "delete-btn";
+            deleteButton.textContent = "Delete Product";
+
+            deleteButton.onclick = function() {
+                deleteProduct(product.id);
+            };
+
+            details.appendChild(name);
+            details.appendChild(price);
+            details.appendChild(description);
+            details.appendChild(deleteButton);
+
+            card.appendChild(img);
+            card.appendChild(details);
+
+            productList.appendChild(card);
+
+        });
+
+    }
+
+    // Add Product
+
+    function addProduct() {
+
+        let name = document.getElementById("productName").value.trim();
+
+        let price = document.getElementById("productPrice").value;
+
+        let image = document.getElementById("productImage").value.trim();
+
+        let description = document.getElementById("productDescription").value.trim();
+
+        if (!name || !price || !image || !description) {
+
+            alert("Please fill all fields!");
+
+            return;
+        }
+
+        if (Number(price) <= 0) {
+
+            alert("Enter a valid price!");
+
+            return;
+        }
+
+        try {
+
+            let url = new URL(image);
+
+            if (url.protocol !== "https:" && url.protocol !== "http:") {
+                alert("Enter a valid image URL!");
+                return;
+            }
+
+        } catch {
+
+            alert("Enter a valid image URL!");
+
+            return;
+        }
+
+        let newProduct = {
+
+            id: Date.now(),
+            name: name,
+            price: Number(price),
+            image: image,
+            description: description
+
+        };
+
+        products.push(newProduct);
+
+        saveProducts();
+
+        searchProducts();
+
+        document.getElementById("productName").value = "";
+        document.getElementById("productPrice").value = "";
+        document.getElementById("productImage").value = "";
+        document.getElementById("productDescription").value = "";
+
+        alert("Product Added Successfully!");
+
+    }
+
+    // Delete Product
+
+    function deleteProduct(id) {
+
+        if (confirm("Are you sure you want to delete this product?")) {
+
+            products = products.filter(product => product.id !== id);
+
+            saveProducts();
+
+            searchProducts();
+
+        }
+
+    }
+
+    // Search Products
+
+    function searchProducts() {
+
+        let searchValue = document.getElementById("searchInput")
+                                .value.toLowerCase();
+
+        let filteredProducts = products.filter(product =>
+
+            product.name.toLowerCase().includes(searchValue)
+
+        );
+
+        displayProducts(filteredProducts);
+
+    }
+
+    // Initial Display
+
+    displayProducts();
+
+</script>
+
+</body>
+</html>
