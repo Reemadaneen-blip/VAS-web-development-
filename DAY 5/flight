@@ -1,0 +1,299 @@
+
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+
+export default function App() {
+  const [takeoff, setTakeoff] = useState(false);
+  const [reset, setReset] = useState(0);
+
+  const startTakeoff = () => {
+    setTakeoff(false);
+    setReset(v => v + 1);
+
+    setTimeout(() => {
+      setTakeoff(true);
+    }, 100);
+  };
+
+  return (
+    <div className="scene" key={reset}>
+
+      {/* SKY */}
+      <div className="sun"></div>
+
+      <div className="cloud cloud1">☁️</div>
+      <div className="cloud cloud2">☁️</div>
+      <div className="cloud cloud3">☁️</div>
+      <div className="cloud cloud4">☁️</div>
+
+      <div className="birds">🕊️ 🕊️</div>
+
+      {/* TITLE */}
+      <div className="title">
+        <h1>✈️ SKY JOURNEY</h1>
+        <p>Every journey begins with a takeoff.</p>
+      </div>
+
+      {/* AIRPLANE */}
+      <motion.div
+        className="plane"
+        animate={
+          takeoff
+            ? {
+                x: ["0vw", "30vw", "65vw", "110vw"],
+                y: ["0px", "0px", "-100px", "-550px"],
+                rotate: [0, 0, -10, -10],
+                scale: [1, 1, 0.9, 0.7]
+              }
+            : { x: 0, y: 0, rotate: 0, scale: 1 }
+        }
+        transition={
+          takeoff
+            ? {
+                duration: 9,
+                times: [0, 0.3, 0.6, 1],
+                ease: "easeInOut"
+              }
+            : { duration: 0 }
+        }
+      >
+        <span className="planeEmoji">✈️</span>
+        {takeoff && <div className="trail"></div>}
+      </motion.div>
+
+      {/* RUNWAY */}
+      <div className="runway">
+        <div className="runwayLine"></div>
+
+        {Array.from({ length: 20 }).map((_, i) => (
+          <div className="light" key={i}></div>
+        ))}
+      </div>
+
+      {/* CONTROL PANEL */}
+      <div className="panel">
+        <button onClick={startTakeoff}>
+          ✈️ {takeoff ? "RESTART FLIGHT" : "START TAKEOFF"}
+        </button>
+        <p>{takeoff ? "Aircraft is taking off..." : "Ready for departure"}</p>
+      </div>
+
+      <div className="footer">
+        AVIATION EXPERIENCE • REACT ANIMATION
+      </div>
+
+      <style>{`
+
+        * {
+          box-sizing: border-box;
+        }
+
+        body {
+          margin: 0;
+          overflow: hidden;
+        }
+
+        .scene {
+          width: 100vw;
+          height: 100vh;
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(
+            180deg,
+            #071b48 0%,
+            #168ac7 45%,
+            #a9e5f5 75%,
+            #f5d5a0 100%
+          );
+        }
+
+        .sun {
+          position: absolute;
+          top: 12%;
+          right: 15%;
+          width: 90px;
+          height: 90px;
+          border-radius: 50%;
+          background: #fff3ae;
+          box-shadow: 0 0 70px #ffda65;
+        }
+
+        .title {
+          position: absolute;
+          top: 25px;
+          width: 100%;
+          text-align: center;
+          color: white;
+          z-index: 5;
+          text-shadow: 0 3px 12px #123;
+          font-family: Arial;
+        }
+
+        .title h1 {
+          font-size: clamp(22px, 4vw, 38px);
+          letter-spacing: 4px;
+        }
+
+        .title p {
+          font-size: 14px;
+        }
+
+        .cloud {
+          position: absolute;
+          font-size: 75px;
+          opacity: 0.85;
+          animation: cloudMove 20s linear infinite;
+        }
+
+        .cloud1 {
+          top: 25%;
+          left: 10%;
+        }
+
+        .cloud2 {
+          top: 40%;
+          left: 65%;
+          animation-delay: -7s;
+        }
+
+        .cloud3 {
+          top: 17%;
+          left: 45%;
+          animation-delay: -12s;
+        }
+
+        .cloud4 {
+          top: 55%;
+          left: 85%;
+          animation-delay: -5s;
+        }
+
+        @keyframes cloudMove {
+          from { transform: translateX(0); }
+          to { transform: translateX(-120px); }
+        }
+
+        .birds {
+          position: absolute;
+          top: 33%;
+          left: 40%;
+          font-size: 28px;
+          animation: birdMove 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes birdMove {
+          from { transform: translate(0, 0); }
+          to { transform: translate(90px, -25px); }
+        }
+
+        .plane {
+          position: absolute;
+          left: 8%;
+          bottom: 27%;
+          z-index: 10;
+          font-size: clamp(65px, 9vw, 110px);
+          transform-origin: center;
+          filter: drop-shadow(0 12px 12px #1238);
+        }
+
+        .planeEmoji {
+          display: block;
+        }
+
+        .trail {
+          position: absolute;
+          right: 70%;
+          top: 50%;
+          width: 120px;
+          height: 8px;
+          background: linear-gradient(
+            90deg,
+            transparent,
+            #ffffffbb
+          );
+          filter: blur(4px);
+        }
+
+        .runway {
+          position: absolute;
+          bottom: 0;
+          width: 100%;
+          height: 23%;
+          background: linear-gradient(
+            180deg,
+            #343b49,
+            #10151f
+          );
+          border-top: 5px solid #bbc6d2;
+          display: flex;
+          justify-content: space-around;
+          align-items: center;
+        }
+
+        .runwayLine {
+          position: absolute;
+          top: 50%;
+          width: 100%;
+          border-top: 5px dashed white;
+          opacity: 0.8;
+        }
+
+        .light {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #fff3a0;
+          box-shadow: 0 0 12px #fff;
+          z-index: 2;
+        }
+
+        .panel {
+          position: absolute;
+          z-index: 20;
+          bottom: 25%;
+          left: 50%;
+          transform: translateX(-50%);
+          text-align: center;
+        }
+
+        button {
+          background: linear-gradient(
+            135deg,
+            #ff9a56,
+            #ff4d79
+          );
+          border: none;
+          border-radius: 30px;
+          padding: 15px 28px;
+          color: white;
+          font-size: 15px;
+          font-weight: bold;
+          cursor: pointer;
+          box-shadow: 0 6px 25px #0005;
+        }
+
+        button:hover {
+          transform: scale(1.07);
+        }
+
+        .panel p {
+          color: white;
+          font-weight: bold;
+          text-shadow: 0 2px 5px black;
+        }
+
+        .footer {
+          position: absolute;
+          bottom: 10px;
+          width: 100%;
+          text-align: center;
+          font-size: 10px;
+          letter-spacing: 3px;
+          color: white;
+          z-index: 10;
+        }
+
+      `}</style>
+    </div>
+  );
+}
